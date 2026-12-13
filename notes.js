@@ -4,6 +4,12 @@ const config = require("./lib/config");
 
 const [command, ...rest] = process.argv.slice(2);
 
+// Returns a positive integer id, or null if the argument isn't one.
+function parseId(arg) {
+  const id = Number(arg);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 function main() {
   switch (command) {
     case "add": {
@@ -40,10 +46,14 @@ function main() {
       break;
     }
     case "edit": {
-      const id = Number(rest[0]);
       const text = rest.slice(1).join(" ").trim();
       if (!text) {
         console.log("Usage: notes edit <id> <new text>");
+        return;
+      }
+      const id = parseId(rest[0]);
+      if (id === null) {
+        console.log("Note id must be a positive number.");
         return;
       }
       const ok = store.edit(id, text);
@@ -51,7 +61,11 @@ function main() {
       break;
     }
     case "delete": {
-      const id = Number(rest[0]);
+      const id = parseId(rest[0]);
+      if (id === null) {
+        console.log("Usage: notes delete <id>");
+        return;
+      }
       const ok = store.remove(id);
       console.log(ok ? `Deleted note #${id}` : `No note #${id} found`);
       break;
